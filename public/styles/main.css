@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "tailwindcss/utilities";
+
+body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background-color: #0f172a;
+    color: #cbd5e1;
+}

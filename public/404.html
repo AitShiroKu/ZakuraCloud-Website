@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ไฟล์ไม่พบ - Cloud & API</title>
+    <link href="/public/styles/404.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-600 to-indigo-700 min-h-screen flex items-center justify-center text-gray-800">
+    <div class="bg-white rounded-2xl shadow-2xl p-10 text-center max-w-md w-11/12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 to-indigo-700"></div>
+        <h1 class="text-3xl font-semibold text-gray-800 mb-2">ไม่พบไฟล์</h1>
+        <p class="text-base text-gray-600 mb-8 leading-relaxed">
+            ไฟล์ที่คุณต้องการดาวน์โหลดไม่พบในระบบ<br>
+            กรุณาตรวจสอบชื่อไฟล์และลองใหม่อีกครั้ง
+        </p>
+
+        <div class="bg-gray-100 rounded-lg p-5 mb-8 ">
+            <strong class="text-gray-800 mb-4 text-lg">ไฟล์ที่ต้องการ</strong><br>
+            <span class="font-mono bg-gray-200 px-3 py-2 rounded text-gray-700 break-all" id="requestedFile">ไม่ระบุ</span>
+        </div>
+
+        <div class="text-left mb-8">
+            <h3 class="text-gray-800 mb-4 text-lg font-semibold">วิธีแก้ไข:</h3>
+            <ul class="list-none p-0">
+                <li class="py-2 text-gray-600 relative pl-6 before:content-['✓'] before:absolute before:left-0 before:text-green-500 before:font-bold">ตรวจสอบชื่อไฟล์ว่าสะกดถูกต้อง</li>
+                <li class="py-2 text-gray-600 relative pl-6 before:content-['✓'] before:absolute before:left-0 before:text-green-500 before:font-bold">ตรวจสอบว่าไฟล์อยู่ในโฟลเดอร์ที่ถูกต้อง</li>
+                <li class="py-2 text-gray-600 relative pl-6 before:content-['✓'] before:absolute before:left-0 before:text-green-500 before:font-bold">ติดต่อผู้ดูแลระบบหากยังมีปัญหา</li>
+            </ul>
+        </div>
+
+        <div class="flex gap-4 justify-center flex-wrap">
+            <a href="/" class="px-6 py-3 border-none rounded-lg text-base font-medium cursor-pointer no-underline inline-block transition-all duration-300 ease-in-out bg-gradient-to-br from-purple-600 to-indigo-700 text-white hover:-translate-y-0.5 hover:shadow-lg">กลับหน้าหลัก</a>
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-gray-200 text-sm text-gray-500">
+            <strong class="text-gray-700">API Endpoints:</strong>
+            <div class="bg-gray-100 rounded-lg p-4 mt-2 font-mono text-xs text-left">
+                GET /data/filename - ดาวน์โหลดไฟล์<br>
+                GET /data/filename?raw=1 - ดูไฟล์แบบ Raw เหมาะสำหรับ API ดึงไฟล์<br>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // แสดงชื่อไฟล์ที่ต้องการ (ถ้ามี)
+        const urlParams = new URLSearchParams(window.location.search);
+        const filename = urlParams.get('file') || 'ไม่ระบุ';
+        document.getElementById('requestedFile').textContent = filename;
+        
+        // เพิ่ม animation เมื่อโหลดหน้า
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.5s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
