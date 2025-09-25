@@ -67,3 +67,5 @@ Thumbs.db
 
 # Downloaded files (for testing)
 downloaded_* 
+
+data/

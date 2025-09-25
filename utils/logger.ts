@@ -18,10 +18,12 @@ export interface LogEntry {
 export class Logger {
   private logDir: string;
   private enableFileLogging: boolean;
+  private serviceName: string;
 
-  constructor(logDir: string = './logs', enableFileLogging: boolean = true) {
+  constructor(logDir: string = './logs', enableFileLogging: boolean = true, serviceName: string = 'CLOUD') {
     this.logDir = logDir;
     this.enableFileLogging = enableFileLogging;
+    this.serviceName = serviceName.toUpperCase();
     this.ensureLogDirectory();
   }
 
@@ -34,7 +36,8 @@ export class Logger {
   private getLogFileName(): string {
     const now = new Date();
     const date = now.toISOString().split('T')[0]; // YYYY-MM-DD
-    return `cloud-api-${date}.log`;
+    const prefix = process.env[`${this.serviceName}_LOG_FILE_PREFIX`] || this.serviceName.toLowerCase();
+    return `${prefix}-${date}.log`;
   }
 
   private formatLogEntry(entry: LogEntry, forConsole: boolean = false): string {
@@ -62,7 +65,7 @@ export class Logger {
       }
     };
 
-    const base = `${colorFns.timestamp(entry.timestamp)} | ${colorFns.level[entry.level](entry.level)}`;
+  const base = `${colorFns.timestamp(entry.timestamp)} | ${this.serviceName} | ${colorFns.level[entry.level](entry.level)}`;
     const details = [
       colorFns.message[entry.level](entry.message),
       entry.ip ? `IP: ${entry.ip}` : '',
@@ -82,6 +85,7 @@ export class Logger {
       return [
         '---',
         `Time: ${entry.timestamp}`,
+        `Service: ${this.serviceName}`,
         `Level: ${entry.level}`,
         `Message: ${entry.message}`,
         entry.ip ? `IP: ${entry.ip}` : '',
@@ -111,7 +115,7 @@ export class Logger {
 
   private log(level: LogEntry['level'], message: string, data?: Partial<LogEntry>): void {
     const entry: LogEntry = {
-      timestamp: new Date().toISOString(),
+      timestamp: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString(),
       level,
       message,
       ...data
