@@ -109,8 +109,12 @@ const rl = readline.createInterface({
 
 function startService(serviceName: "cloud" | "api") {
   const serviceMap = {
-    cloud: { entry: "utils/cloud.ts", mode: "CLOUD", name: "cloud.ts" },
-    api: { entry: "utils/api.ts", mode: "API", name: "api.ts" },
+    cloud: {
+      entry: path.join("utils", "cloud.ts"),
+      mode: "CLOUD",
+      name: "cloud.ts",
+    },
+    api: { entry: path.join("utils", "api.ts"), mode: "API", name: "api.ts" },
   };
 
   const serviceInfo = serviceMap[serviceName];
