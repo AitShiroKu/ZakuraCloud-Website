@@ -328,23 +328,20 @@ export function createCloudApiServer(mode: ServerMode) {
     const filename = req.params.filename;
     const filePath = path.join(DATA_DIR, filename);
     const ext = path.extname(filename).toLowerCase();
-    // If filename is missing or empty, treat as missing file.
+
     if (!filename || filename.trim() === "") {
       logger.warn("Filename missing in /data/ request", {
         ip: req.ip || req.connection?.remoteAddress,
         endpoint: serviceName,
       });
-      if (mode === "CLOUD") {
-        // For CLOUD, return the HTML 404 page so browsers see a friendly error
-        render404Page(req, res);
-        return;
-      } else {
-        // For API mode, require filename and return JSON error
-        res.status(400).json({ error: "Filename is required" });
-        return;
-      }
+        if (mode === "CLOUD") {
+          render404Page(req, res);
+        } else {
+          res.status(400).json({ error: "Filename is required" });
+        }
+      return;
     }
-    // Security check
+
     if (!isSafePath(filename) || !fs.existsSync(filePath)) {
       logger.warn("Requested file not found or unsafe path", {
         ip: req.ip || req.connection?.remoteAddress,
@@ -354,7 +351,7 @@ export function createCloudApiServer(mode: ServerMode) {
       render404Page(req, res, filename);
       return;
     }
-    // CLOUD mode: show preview if client prefers HTML and no ?raw/?download
+
     function clientPrefersHtmlQuick(r: Request): boolean {
       const accept = r.headers["accept"];
       if (
@@ -367,12 +364,14 @@ export function createCloudApiServer(mode: ServerMode) {
       const ua = (r.get("User-Agent") || "").toString();
       return /mozilla|chrome|safari|firefox|edge/i.test(ua);
     }
-    if (
-      mode === "CLOUD" &&
+
+    const canShowPreview =
+      (mode === "CLOUD" || mode === "ALL") &&
       clientPrefersHtmlQuick(req) &&
       !req.query.raw &&
-      !req.query.download
-    ) {
+      !req.query.download;
+
+    if (canShowPreview) {
       const stat = fs.statSync(filePath);
       const fileSizeMB = (stat.size / (1024 * 1024)).toFixed(2);
       const lastModified = stat.mtime.toLocaleString();
@@ -384,9 +383,11 @@ export function createCloudApiServer(mode: ServerMode) {
       else if (ext === ".txt") fileIcon = "📄";
       else if (ext === ".pdf") fileIcon = "📑";
       else if ([".mp4", ".webm", ".mov"].includes(ext)) fileIcon = "🎬";
+
       let previewContent = "";
       const encodedFilename = encodeURIComponent(filename);
       const displayFilename = path.basename(filename);
+
       if ([".png", ".jpg", ".jpeg", ".gif", ".svg"].includes(ext)) {
         previewContent = `<img src="/data/${encodedFilename}?raw=1" alt="Preview of ${displayFilename}">`;
       } else if (ext === ".json" || ext === ".txt") {
@@ -400,15 +401,16 @@ export function createCloudApiServer(mode: ServerMode) {
         previewContent = `<video src="/data/${encodedFilename}?raw=1" controls></video>`;
       } else if (ext === ".pdf") {
         previewContent = `<div style="text-align: center; color: #555;">
-                            <div style="font-size: 4em; margin-bottom: 0.2em;">📑</div>
-                            <p>PDF previews are not directly supported.</p>
-                            <p>Please use the <b>Raw View</b> or <b>Download</b> button.</p>
-                          </div>`;
+                              <div style="font-size: 4em; margin-bottom: 0.2em;">📑</div>
+                              <p>PDF previews are not directly supported.</p>
+                              <p>Please use the <b>Raw View</b> or <b>Download</b> button.</p>
+                            </div>`;
       } else if (isArchive(ext)) {
         previewContent = `<div style="font-size:4em;">📦</div><div>Archive file cannot be previewed.</div>`;
       } else {
         previewContent = `<div style="font-size:2em;">🗂️</div><div>File preview not supported for this file type.</div>`;
       }
+
       const templatePath = path.join(__dirname, "public", "preview.html");
       let html = fs.readFileSync(templatePath, "utf8");
       html = html
@@ -430,83 +432,15 @@ export function createCloudApiServer(mode: ServerMode) {
       res.send(html);
       return;
     }
-    // API mode: always download (no preview)
+
+    // If not showing a preview, then it's a file download/raw request.
+    let endpointType = "Data Download";
     if (mode === "API") {
-      handleFileDownload(req, res, filename, "API Data Download");
-      return;
+      endpointType = "API Data Download";
+    } else if (mode === "ALL") {
+      endpointType = "ALL Data Download";
     }
-    // ALL mode: auto-detect (preview for browser, download for API/curl)
-    if (mode === "ALL") {
-      if (
-        clientPrefersHtmlQuick(req) &&
-        !req.query.raw &&
-        !req.query.download
-      ) {
-        // Like CLOUD
-        const stat = fs.statSync(filePath);
-        const fileSizeMB = (stat.size / (1024 * 1024)).toFixed(2);
-        const lastModified = stat.mtime.toLocaleString();
-        let fileIcon = "🗂️";
-        if (isArchive(ext)) fileIcon = "📦";
-        else if ([".png", ".jpg", ".jpeg", ".gif", ".svg"].includes(ext))
-          fileIcon = "🏞️";
-        else if (ext === ".json") fileIcon = "🗒️";
-        else if (ext === ".txt") fileIcon = "📄";
-        else if (ext === ".pdf") fileIcon = "📑";
-        else if ([".mp4", ".webm", ".mov"].includes(ext)) fileIcon = "🎬";
-        let previewContent = "";
-        const encodedFilename = encodeURIComponent(filename);
-        const displayFilename = path.basename(filename);
-        if ([".png", ".jpg", ".jpeg", ".gif", ".svg"].includes(ext)) {
-          previewContent = `<img src="/data/${encodedFilename}?raw=1" alt="Preview of ${displayFilename}">`;
-        } else if (ext === ".json" || ext === ".txt") {
-          const content = fs.readFileSync(filePath, "utf8");
-          previewContent = `<pre style="white-space: pre-wrap; word-break: break-all;">${
-            content.length > 5000
-              ? "File too large to preview."
-              : content.replace(/</g, "&lt;").replace(/>/g, "&gt;")
-          }</pre>`;
-        } else if ([".mp4", ".webm", ".mov"].includes(ext)) {
-          previewContent = `<video src="/data/${encodedFilename}?raw=1" controls></video>`;
-        } else if (ext === ".pdf") {
-          previewContent = `<div style="text-align: center; color: #555;">
-                              <div style="font-size: 4em; margin-bottom: 0.2em;">📑</div>
-                              <p>PDF previews are not directly supported.</p>
-                              <p>Please use the <b>Raw View</b> or <b>Download</b> button.</p>
-                            </div>`;
-        } else if (isArchive(ext)) {
-          previewContent = `<div style="font-size:4em;">📦</div><div>Archive file cannot be previewed.</div>`;
-        } else {
-          previewContent = `<div style="font-size:2em;">🗂️</div><div>File preview not supported for this file type.</div>`;
-        }
-        const templatePath = path.join(__dirname, "public", "preview.html");
-        let html = fs.readFileSync(templatePath, "utf8");
-        html = html
-          .replace(/{{filename}}/g, displayFilename)
-          .replace(/{{fileIcon}}/g, fileIcon)
-          .replace(/{{fileSizeMB}}/g, fileSizeMB)
-          .replace(/{{fileType}}/g, ext.replace(".", "").toUpperCase())
-          .replace(/{{lastModified}}/g, lastModified)
-          .replace(/{{previewContent}}/g, previewContent)
-          .replace(
-            /{{rawLink}}/g,
-            `${req.protocol}://${req.get("host")}/data/${encodedFilename}?raw=1`
-          )
-          .replace(
-            /{{downloadLink}}/g,
-            `${req.protocol}://${req.get("host")}/data/${encodedFilename}`
-          )
-          .replace('{{apiLink}}', `${req.protocol}://https://api.zakuranetwork.online/data/${encodedFilename}`);
-        res.send(html);
-        return;
-      } else {
-        // Like API
-        handleFileDownload(req, res, filename, "ALL Data Download");
-        return;
-      }
-    }
-    // Fallback: default to download
-    handleFileDownload(req, res, filename, "Data Download");
+    handleFileDownload(req, res, filename, endpointType);
   });
 
   app.get("/", (req: Request, res: Response) => {
