@@ -21,7 +21,7 @@
 </head>
 
 <body class="antialiased bg-slate-950 text-white">
-  <!-- Header / Navigation -->
+
   <header
     class="sticky top-0 z-50 bg-slate-900/70 backdrop-blur-lg border-b border-slate-800 animate__animated animate__fadeInDown">
     <div class="container mx-auto px-4">
@@ -44,7 +44,7 @@
   </header>
 
   <main>
-    <!-- Hero Section -->
+
     <section class="py-20 md:py-32" data-aos="fade-up">
       <div class="container mx-auto px-4 text-center">
         <h1 class="text-4xl md:text-6xl font-bold leading-tight">
@@ -65,7 +65,6 @@
       </div>
     </section>
 
-    <!-- Announcements -->
     <section id="announcements" class="py-16 bg-slate-900/50">
       <div class="container mx-auto px-4" data-aos="fade-up">
         <div class="text-center mb-12">
@@ -115,7 +114,6 @@
       </div>
     </section>
 
-    <!-- Features -->
     <section class="py-16 bg-slate-900/50">
       <div class="container mx-auto px-4" data-aos="fade-up">
         <div class="text-center mb-12">
@@ -149,8 +147,9 @@
               </svg>
             </div>
             <h3 class="text-xl font-semibold mb-2">ความปลอดภัย</h3>
-            <p class="text-slate-400">เรามีระบบจำกัด Rate Limit ต่อ IP และการป้องกัน Directory Traversal และ
-              Firewall ป้องกันการ DDOS L4-L7 และอื่นๆ</p>
+            <p class="text-slate-400">เรามุ่งมันปรับปรุงความปลอดภัยให้กับระบบ เพื่อป้องกันสิ่งผิดปกติที่ส่งผลต่อระบบ
+              และประสบการณ์ที่ดีขึ้นสำหรับคุณ เช่นมีระบบ Rate Limit ต่อ IP และการป้องกัน Directory Traversal และ
+              Firewall ป้องกันการโจมตีจาก DDOS และอื่นๆ</p>
           </div>
           <div
             class="bg-slate-800 p-8 rounded-xl border border-slate-700 hover:border-violet-500 transform hover:-translate-y-2 transition-all duration-500"
@@ -175,7 +174,6 @@
       </div>
     </section>
 
-    <!-- Trusted By -->
     <section id="trusted-by" class="py-16">
       <div class="container mx-auto px-4" data-aos="fade-up">
         <div class="text-center mb-12">
@@ -198,7 +196,6 @@
       </div>
     </section>
 
-    <!-- Call to Action -->
     <section class="py-16">
       <div class="container mx-auto px-4 text-center bg-slate-800/50 rounded-xl p-8 md:p-12" data-aos="zoom-in">
         <h2 class="text-3xl font-bold">สนับสนุนโปรเจกต์ของเรา</h2>
@@ -214,8 +211,7 @@
       </div>
     </section>
   </main>
-
-  <!-- Footer -->
+  
   <footer class="border-t border-slate-800 py-8" data-aos="fade-up">
     <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
       <div class="mb-4 md:mb-0">
@@ -223,9 +219,15 @@
           Project by ZakuraNetwork</span>
         <div>Contact : zakuranetwork@outlook.co.th</div>
       </div>
-      <div class="text-slate-400">&copy; 2025 <span class="text-pink-400">Zakura</span><span
-          class="text-blue-400">Cloud</span>. สงวนลิขสิทธิ์.</div>
-    </div>
+      <div class="text-slate-400 flex gap-4">
+        <a class="hover:text-violet-300 transition-colors" href="/sla">SLA</a>
+        <a class="hover:text-violet-300 transition-colors" href="/termsofservices">Terms</a>
+        <a class="hover:text-violet-300 transition-colors" href="/privacy">Privacy</a>
+      </div>
+      <div class="text-slate-500 text-sm mt-4 md:mt-0">
+        &copy; 2025 <span class="text-pink-400">Zakura</span><span class="text-blue-400">Network</span> All rights
+        reserved.
+      </div>
   </footer>
 
   <script src="./public/js/main.js"></script>

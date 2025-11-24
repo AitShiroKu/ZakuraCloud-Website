@@ -54,7 +54,7 @@ const defaultConfig: Config = {
   CLOUD: {
     PORT: 3000,
     RATE_LIMIT_WINDOW_MS: 60 * 1000, // 1 minute
-    RATE_LIMIT_MAX_REQUESTS: 2048,
+    RATE_LIMIT_MAX_REQUESTS: 120,
     ENABLE_SPEED_LIMIT: true,
     DOWNLOAD_SPEED_LIMIT_MBPS: 10
   },

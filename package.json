@@ -1,6 +1,6 @@
 {
-  "name": "cloud-api",
-  "version": "1.0.0",
+  "name": "zakuracloud",
+  "version": "1.2.0",
   "description": "Secure file download API server with speed limiting",
   "main": "app.ts",
   "scripts": {
@@ -17,12 +17,14 @@
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-rate-limit": "^7.1.5",
-    "fs": "^0.0.1-security",
     "helmet": "^7.1.0",
-    "path": "^0.12.7",
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "@types/node": "^20.10.0",
     "stream-throttle": "^0.1.3",
     "tailwindcss": "^4.1.13"
   },
+  "optionalDependencies": {},
   "devDependencies": {
     "@types/cors": "^2.8.17",
     "@types/dotenv": "^8.2.0",

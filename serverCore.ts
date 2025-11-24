@@ -83,6 +83,9 @@ export function createCloudApiServer(mode: ServerMode) {
   if (config.ENABLE_CORS) app.use(cors());
   app.use(express.json());
   app.use("/public", express.static(path.join(__dirname, "public")));
+  // Also serve `public` at the web root so links like `./styles/output.css` and `./js/main.js`
+  // resolve without changing the HTML files.
+  app.use(express.static(path.join(__dirname, "public")));
 
   // Request logging middleware: log incoming requests with IP, UA, query and source
   app.use((req: Request, res: Response, next: Function) => {
@@ -411,7 +414,7 @@ export function createCloudApiServer(mode: ServerMode) {
         previewContent = `<div style="font-size:2em;">🗂️</div><div>File preview not supported for this file type.</div>`;
       }
 
-      const templatePath = path.join(__dirname, "public", "preview.html");
+      const templatePath = path.join(__dirname, "public", "preview.html", "index.html", "sla.html", "privacy.html", "terms.html");
       let html = fs.readFileSync(templatePath, "utf8");
       html = html
         .replace(/{{filename}}/g, displayFilename)
@@ -428,7 +431,7 @@ export function createCloudApiServer(mode: ServerMode) {
           /{{downloadLink}}/g,
           `${req.protocol}://${req.get("host")}/data/${encodedFilename}`
         )
-        .replace('{{apiLink}}', `https://api.zakuranetwork.online/data/${encodedFilename}`);
+        .replace('{{apiLink}}', `https://api.zakuranetwork.online/data/${encodedFilename}`)
       res.send(html);
       return;
     }
@@ -445,6 +448,15 @@ export function createCloudApiServer(mode: ServerMode) {
 
   app.get("/", (req: Request, res: Response) => {
     res.sendFile(path.join(__dirname, "public", "index.html"));
+  });
+  app.get("/privacy", (req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, "public", "privacy.html"));
+  });
+  app.get("/sla", (req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, "public", "sla.html"));
+  });
+  app.get("/termsofservices", (req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, "public", "terms.html"));
   });
 
   app.use((err: Error, req: Request, res: Response, next: Function) => {
@@ -485,3 +497,7 @@ export function createCloudApiServer(mode: ServerMode) {
 
   return app;
 }
+function replace(arg0: string, arg1: string) {
+  throw new Error("Function not implemented.");
+}
+
